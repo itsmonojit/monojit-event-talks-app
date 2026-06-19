@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Viewer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Favicon (SVG Emoji) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📊</text></svg>">
+</head>
+<body>
+    <div class="bg-gradient-mesh"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BQ Notes</h1>
+                    <p>BigQuery Release Tracker</p>
+                </div>
+            </div>
+            
+            <div class="action-area">
+                <button id="refresh-btn" class="btn btn-primary" title="Refresh Release Notes">
+                    <i class="fa-solid fa-arrows-rotate spinner-icon" id="spinner"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard-grid">
+            <!-- Sidebar / Info Panel -->
+            <section class="sidebar-panel">
+                <div class="card glass-card feed-info-card">
+                    <h3>Feed Source</h3>
+                    <div class="feed-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">Provider</span>
+                            <span class="meta-value">Google Cloud</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Product</span>
+                            <span class="meta-value">BigQuery</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Format</span>
+                            <span class="meta-value">Atom XML Feed</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">URL</span>
+                            <span class="meta-value feed-url" title="https://docs.cloud.google.com/feeds/bigquery-release-notes.xml">
+                                docs.cloud.google.com/...xml
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="feed-status">
+                        <span class="status-indicator online"></span>
+                        <span class="status-text" id="status-text">Connected</span>
+                    </div>
+                </div>
+
+                <div class="card glass-card tweet-tips-card">
+                    <h3><i class="fa-brands fa-x-twitter"></i> Sharing Tips</h3>
+                    <ul class="tips-list">
+                        <li><i class="fa-solid fa-check"></i> Select any release card to draft a Tweet.</li>
+                        <li><i class="fa-solid fa-check"></i> Add tags like <span class="hashtag">#BigQuery</span> and <span class="hashtag">#GoogleCloud</span>.</li>
+                        <li><i class="fa-solid fa-check"></i> Summarize key features for better engagement.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Release Notes List -->
+            <section class="notes-panel">
+                <div class="section-header">
+                    <h2>Latest Updates</h2>
+                    <span id="update-count" class="badge">0 updates</span>
+                </div>
+                
+                <!-- Loading State -->
+                <div id="loading-state" class="loading-state hidden">
+                    <div class="double-bounce-spinner">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <p>Fetching latest release notes...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="error-state" class="error-state hidden">
+                    <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                    <h3>Failed to load release notes</h3>
+                    <p id="error-message">An error occurred while fetching the updates. Please try again.</p>
+                    <button id="retry-btn" class="btn btn-secondary">Retry</button>
+                </div>
+
+                <!-- Notes Container -->
+                <div id="notes-container" class="notes-container">
+                    <!-- Cards will be dynamically inserted here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Tweet Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay hidden">
+        <div class="modal-card glass-card">
+            <div class="modal-header">
+                <h3><i class="fa-brands fa-x-twitter"></i> Compose Tweet</h3>
+                <button id="close-modal-btn" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="original-note-preview">
+                    <span class="preview-label">Selected Update:</span>
+                    <h4 id="modal-note-title">Release Title</h4>
+                    <p id="modal-note-date">Date</p>
+                </div>
+                
+                <div class="composer-area">
+                    <label for="tweet-textarea">Customize your post:</label>
+                    <textarea id="tweet-textarea" rows="5" maxlength="280" placeholder="What's happening?"></textarea>
+                    <div class="char-counter-container">
+                        <span id="char-counter">280</span> characters left
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="cancel-tweet-btn" class="btn btn-secondary">Cancel</button>
+                <button id="submit-tweet-btn" class="btn btn-twitter">
+                    <i class="fa-brands fa-x-twitter"></i> Tweet Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
